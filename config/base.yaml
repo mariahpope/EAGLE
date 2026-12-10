@@ -388,7 +388,7 @@ zarrs:
       envcmds: !list '{{ val.zarrs.envcmds }}'
       mpiargs: []
       mpicmd: '{{ "srun" if app.platform.scheduler == "slurm" else "mpiexec" }}'
-  gfs:
+  global:
     zarr:
       execution:
         batchargs: !dict '{{ zarrs.common.execution.batchargs }}'
