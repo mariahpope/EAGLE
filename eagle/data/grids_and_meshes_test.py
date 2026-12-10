@@ -14,7 +14,7 @@ def config(tmp_path):
     return {
         "grids_and_meshes": {
             "filenames": {
-                "gfs_target_grid": "%s/global_one_degree.nc" % tmp_path,
+                "global_target_grid": "%s/global_one_degree.nc" % tmp_path,
                 "hrrr_target_grid": "%s/hrrr_15km.nc" % tmp_path,
                 "latent_mesh": "%s/latentx2.spongex1.combined.sorted.npz" % tmp_path,
             },
@@ -47,8 +47,8 @@ def driverobj(config):
 
 
 @fixture
-def gfs_target_grid(driverobj):
-    return driverobj.rundir / driverobj.config["filenames"]["gfs_target_grid"]
+def global_target_grid(driverobj):
+    return driverobj.rundir / driverobj.config["filenames"]["global_target_grid"]
 
 
 @fixture
@@ -83,22 +83,22 @@ def test_driver_name():
     assert GridsAndMeshes.driver_name() == "grids_and_meshes"
 
 
-def test_global_data_grid(driverobj, gfs_target_grid):
-    assert not gfs_target_grid.exists()
+def test_global_data_grid(driverobj, global_target_grid):
+    assert not global_target_grid.exists()
     assert driverobj.global_data_grid().ready
-    assert gfs_target_grid.is_file()
+    assert global_target_grid.is_file()
 
 
-def test_global_data_grid__bad_filenames(driverobj, gfs_target_grid):
+def test_global_data_grid__bad_filenames(driverobj, global_target_grid):
     driverobj._config["filenames"] = {}
     assert driverobj.global_data_grid().ready
-    assert not gfs_target_grid.exists()
+    assert not global_target_grid.exists()
 
 
-def test_global_data_grid__bad_res(driverobj, gfs_target_grid):
+def test_global_data_grid__bad_res(driverobj, global_target_grid):
     driverobj._config["global_grid_resolution_deg"] = 0.25
     assert driverobj.global_data_grid().ready
-    assert not gfs_target_grid.exists()
+    assert not global_target_grid.exists()
 
 
 def test_latent_mesh(driverobj):
@@ -129,9 +129,9 @@ def test_latent_mesh__bad_filenames(driverobj):
     [
         [],
         ["hrrr_target_grid"],
-        ["gfs_target_grid"],
+        ["global_target_grid"],
         ["latent_mesh"],
-        ["hrrr_target_grid", "gfs_target_grid", "latent_mesh"],
+        ["hrrr_target_grid", "global_target_grid", "latent_mesh"],
     ],
 )
 def test_provisioned_rundir(driverobj, readytask, remove):
@@ -358,10 +358,10 @@ def test_grids_and_meshes__filenames(
     # Additional keys are not allowed:
     assert not ok(with_set(config, "foo", "bar"))
     # Optional keys:
-    for key in ["gfs_target_grid", "hrrr_target_grid", "latent_mesh"]:
+    for key in ["global_target_grid", "hrrr_target_grid", "latent_mesh"]:
         assert ok(with_del(config, key))
     # Some keys have string values:
-    for key in ["gfs_target_grid", "hrrr_target_grid", "latent_mesh"]:
+    for key in ["global_target_grid", "hrrr_target_grid", "latent_mesh"]:
         assert not ok(with_set(config, None, key))
         assert logged("is not of type 'string'")
 

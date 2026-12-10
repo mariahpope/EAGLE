@@ -54,12 +54,12 @@ class GridsAndMeshes(AssetsTimeInvariant):
         The global grid, provisioned to the rundir.
         """
         res = self.config["global_grid_resolution_deg"]
-        if res == 0.25 or "gfs_target_grid" not in self.config["filenames"]:
+        if res == 0.25 or "global_target_grid" not in self.config["filenames"]:
             yield self.taskname("global data grid (skipping)")
             yield Asset(None, lambda: True)
             yield None
         else:
-            path = self.rundir / self.config["filenames"]["gfs_target_grid"]
+            path = self.rundir / self.config["filenames"]["global_target_grid"]
             yield self.taskname(f"global data grid {path}")
             yield Asset(path, path.is_file)
             yield None
@@ -104,7 +104,7 @@ class GridsAndMeshes(AssetsTimeInvariant):
         tasks = []
         if "hrrr_target_grid" in self.config["filenames"]:
             tasks.append(self.conus_data_grid())
-        if "gfs_target_grid" in self.config["filenames"]:
+        if "global_target_grid" in self.config["filenames"]:
             tasks.append(self.global_data_grid())
         if "latent_mesh" in self.config["filenames"]:
             tasks.append(self.latent_mesh())
