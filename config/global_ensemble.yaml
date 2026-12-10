@@ -37,7 +37,7 @@ prewxvx:
         forecast_regrid_kwargs:
           regridder_kwargs:
             method: conservative_normed
-          target_grid_path: '{{ val.data.rundir }}/{{ val.filenames.gfs_target_grid }}'
+          target_grid_path: '{{ val.data.rundir }}/{{ val.filenames.global_target_grid }}'
       rundir: '{{ val.vx.rundir }}/prewxvx/{{ prewxvx.global.prewxvx.name }}'
 
 training:
@@ -810,4 +810,4 @@ zarrs:
             orog: 9.80665
           horizontal_regrid:
             regridder_kwargs: !dict '{{ dict(ufs2arco.regridder, filename="conservative_weights_gdas.nc") }}'
-            target_grid_path: '{{ val.data.rundir }}/{{ val.filenames.gfs_target_grid }}'
+            target_grid_path: '{{ val.data.rundir }}/{{ val.filenames.global_target_grid }}'
