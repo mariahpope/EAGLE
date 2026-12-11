@@ -49,6 +49,9 @@ prewxvx:
       rundir: '{{ val.vx.rundir }}/prewxvx/{{ prewxvx.global.prewxvx.name }}'
 
 training:
+  # Pre-download anemoi grids before submitting (compute nodes lack network access).
+  download_grids:
+    - o96
   remove:
     # Keys inherited from the generated anemoi defaults that are invalid for
     # the overrides below (deep-merge keeps them otherwise).
