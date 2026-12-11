@@ -690,7 +690,6 @@ training:
         datasets:
           data:
             _target_: anemoi.training.losses.MultiscaleLossWrapper
-            ignore_nans: false
             multiscale_config: null
             weights: [1.0]
             per_scale_loss:
