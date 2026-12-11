@@ -41,7 +41,13 @@ prewxvx:
       rundir: '{{ val.vx.rundir }}/prewxvx/{{ prewxvx.global.prewxvx.name }}'
 
 training:
-  remove: []
+  remove:
+    # Keys inherited from the generated anemoi defaults that are invalid for
+    # the overrides below (deep-merge keeps them otherwise).
+    - graph.attributes.nodes.area_weight.fill_value
+    - training.training_loss.datasets.data.multiscale_config
+    - training.training_loss.datasets.data.weights
+    - training.training_loss.datasets.data.per_scale_loss
   anemoi:
     defaults:
       - data: zarr
