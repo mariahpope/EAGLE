@@ -10,6 +10,14 @@ inference:
   anemoi:
     input_dataset_kwargs: &dataset-kwargs
       dataset: '{{ grids_and_meshes.rundir }}/gdas.zarr'
+    # eagle-tools runs n_members forecasts per init date; outputs are named
+    # <date>.<lead>h.memberNNN.nc. Noise is seeded from base_seed (per MPI rank).
+    n_members: 2
+    base_seed: 42
+  execution:
+    batchargs:
+      # Inference time scales with n_members, adjust walltime accordingly for larger runs.
+      walltime: '00:10:00'
 
 prewxvx:
   common:
@@ -135,7 +143,7 @@ training:
         validation: null
         test: 1
       prefetch_factor: 1
-      # Production num_workers: 8
+      # Switch to num_workers: 8 (at least) for larger runs
       num_workers:
         test: 1
         training: 1
@@ -378,7 +386,7 @@ training:
         warm_start: null
       hardware:
         accelerator: auto
-        # Production: num_gpus_per_ensemble: 2 with ensemble_size_per_device: 1
+        # for a larger run switch to num_gpus_per_ensemble: 2 with ensemble_size_per_device: 1
         num_gpus_per_ensemble: 1
         num_gpus_per_model: 1
         num_gpus_per_node: ${oc.decode:${oc.env:SLURM_GPUS_PER_NODE}}
@@ -398,7 +406,7 @@ training:
         plots: plots
         profiler: profiler
     model:
-      # transformer_ens default is 1024. 512 matches global and fits 1 GPU.
+      # transformer_ens default is 1024. 512 matches global and fits 1 GPU for smaller training runs.
       num_channels: 512
       condition_on_residual: False
       cpu_offload: false
@@ -591,7 +599,7 @@ training:
         algorithm: value
       method:
         _target_: anemoi.training.train.methods.EnsembleTraining
-      # 2 members on 1 GPU. Production was 1 member/device x 2 GPUs.
+      # 2 members on 1 GPU. larger run can be 1 member/device x 2 GPUs.
       ensemble_size_per_device: 2
       strategy:
         _target_: anemoi.training.distributed.strategy.DDPEnsGroupStrategy
@@ -611,7 +619,7 @@ training:
               ignore_nans: false
               no_autocast: true
       max_epochs: null
-      # Production max_steps: 300000
+      # larger run max_steps: 300000
       max_steps: 20
       submodules_to_freeze: []
       weight_averaging: null
@@ -627,9 +635,7 @@ training:
         lr_scheduler:
           _target_: timm.scheduler.CosineLRScheduler
           t_initial: ${training.max_steps}
-          # Pasted min was 0.0. 3e-7 matches global / anemoi cosine default.
           lr_min: 3.e-7
-          # Production warmup_t: 1000 (only valid if max_steps >> 1000)
           warmup_t: 2
           t_in_epochs: false
       metrics:
@@ -686,8 +692,6 @@ training:
       training_loss:
         datasets:
           data:
-            # AlmostFairKernelCRPS in older anemoi. alpha 0.95 is almost-fair.
-            # Direct CRPS, not MultiscaleLossWrapper (multiscale_config null).
             _target_: anemoi.training.losses.CRPS
             ignore_nans: false
             no_autocast: true
